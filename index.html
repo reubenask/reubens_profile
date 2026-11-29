@@ -352,6 +352,8 @@ a{color:inherit}
 .pubs .pt:hover{text-decoration:underline}
 .pubs .pm{display:block;margin-top:4px;font-size:15.5px;color:#33302a}
 .pubs .pd{display:block;margin-top:2px;font-size:13px;color:#7a7060;letter-spacing:.02em}
+.forge .ftag{pointer-events:auto;cursor:pointer;opacity:.55}.forge .ftag:hover{opacity:1}
+@media (hover:none){.forge .ftag{display:flex;opacity:.8;font-size:8.5px;letter-spacing:.14em;gap:4px}.forge .ftag::before{width:16px}}
 .forge-st{aspect-ratio:1440/810}
 .forge-v{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;pointer-events:none;user-select:none}
 .labart[data-hot="smith"] .lab-tag[data-z="smith"],.labart[data-hot="tools"] .lab-tag[data-z="tools"]{opacity:1}
@@ -1500,15 +1502,16 @@ function labArtHtml(c) {
 
 function forgeArtHtml(acc) {
   const Z = [
-    { k: 'smith', i: 0, shape: '<rect x="620" y="0" width="405" height="745" rx="20"/>', lx: 330, ly: 330 },
-    { k: 'tools', i: 1, shape: '<rect x="25" y="520" width="525" height="228" rx="16"/><rect x="1028" y="465" width="335" height="285" rx="16"/>', lx: 288, ly: 768 }
+    { k: 'smith', i: 0, shape: '<rect x="570" y="0" width="458" height="810"/>', lx: 812, ly: 758 },
+    { k: 'tools', i: 1, shape: '<rect x="0" y="420" width="570" height="390"/><rect x="1028" y="250" width="412" height="560"/>', lx: 290, ly: 758 }
   ];
   return `<div class="labart forge"><div class="lab-stage forge-st"><video class="forge-v" width="1440" height="810" autoplay muted loop playsinline preload="auto" poster="art/forge.jpg" aria-hidden="true" disablepictureinpicture><source src="art/forge.mp4" type="video/mp4"></video>
     <svg class="lab-hs" viewBox="0 0 1440 810" preserveAspectRatio="none" role="group" aria-label="${L('What I bring, in two parts', '我能带来的两方面')}">${Z.map((z) => `<g class="lz" data-z="${z.k}" data-i="${z.i}" tabindex="0" role="button" aria-label="${esc(acc[z.i].t)}">${z.shape}</g>`).join('')}</svg>
-    ${Z.map((z) => `<span class="lab-tag" data-z="${z.k}" style="left:${(z.lx / 1440 * 100).toFixed(1)}%;top:${(z.ly / 810 * 100).toFixed(1)}%">${esc(acc[z.i].t)}</span>`).join('')}</div></div>`;
+    ${Z.map((z) => `<span class="lab-tag ftag" data-z="${z.k}" data-i="${z.i}" style="left:${(z.lx / 1440 * 100).toFixed(1)}%;top:${(z.ly / 810 * 100).toFixed(1)}%">${esc(acc[z.i].t)}</span>`).join('')}</div></div>`;
 }
 function wireLab(root) {
   const box = root.querySelector('.labart'); if (!box) return;
+  box.querySelectorAll('.ftag').forEach((t) => t.addEventListener('click', () => box.querySelector(`.lz[data-z="${t.dataset.z}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true }))));
   const accs = [...root.querySelectorAll('.acc > details')], usePanes = !!root.querySelector('.labpane');
   const panes = usePanes ? [...root.querySelectorAll('.labpane')] : accs.map((d) => ({ get hidden() { return !d.open; }, set hidden(v) { d.open = !v; }, dataset: { i: String(accs.indexOf(d)) }, scrollIntoView: (o) => d.scrollIntoView(o) }));
   let pick = '';
