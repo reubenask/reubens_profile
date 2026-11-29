@@ -355,27 +355,29 @@ a{color:inherit}
 .labart{margin:8px 0 22px}
 .lab-stage{position:relative;aspect-ratio:1672/941;width:100%;max-width:980px;margin:0 auto}
 .lab-l{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;pointer-events:none;user-select:none;transition:opacity .4s,filter .4s}
-.lab-ring{transform-origin:43% 50%;animation:labSway 16s ease-in-out infinite alternate}
-.lab-fblack{transform-origin:42.2% 91.4%;animation:labFeather 7s ease-in-out infinite alternate}
-.lab-fred{transform-origin:57.7% 92%;animation:labFeather 5.6s ease-in-out -2.4s infinite alternate}
-.lab-people{transform-origin:43% 62%;transition:opacity .4s,transform .6s cubic-bezier(.3,.7,.2,1)}
-@keyframes labSway{from{transform:rotate(-3.2deg)}to{transform:rotate(3.2deg)}}
+.lab-ring{transform-origin:39.2% 31.7%;animation:labSway 14s ease-in-out infinite alternate}
+.lab-fblack{transform-origin:43% 91%;animation:labFeather 7s ease-in-out infinite alternate}
+.lab-fred{transform-origin:58.5% 92%;animation:labFeather 5.6s ease-in-out -2.4s infinite alternate}
+.lab-people{transform-origin:39.2% 31.7%;animation:labSway 14s ease-in-out -.35s infinite alternate;transition:opacity .4s,filter .4s}
+@keyframes labSway{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
+@keyframes labSwing{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 @keyframes labFeather{from{transform:rotate(-1.6deg)}to{transform:rotate(2.2deg)}}
 @keyframes labFlutter{from{transform:rotate(-3.5deg)}to{transform:rotate(4deg)}}
-.labart[data-hot="ring"] .lab-ring{animation-duration:5s}
+.labart[data-hot="ring"] .lab-ring,.labart[data-hot="ring"] .lab-people{animation-duration:4.5s}
 .labart[data-hot="feather"] .lab-fblack{animation:labFlutter 1.6s ease-in-out infinite alternate}
 .labart[data-hot="feather"] .lab-fred{animation:labFlutter 1.3s ease-in-out -.5s infinite alternate}
-.labart[data-hot="people"] .lab-people{transform:scale(1.05)}
+.labart[data-hot="people"] .lab-people{animation:labSwing 3.2s ease-in-out infinite alternate;filter:saturate(1.15)}
 .labart[data-hot="ring"] .lab-people,.labart[data-hot="ring"] .lab-fblack,.labart[data-hot="ring"] .lab-fred,
 .labart[data-hot="people"] .lab-ring,.labart[data-hot="people"] .lab-fblack,.labart[data-hot="people"] .lab-fred,
 .labart[data-hot="feather"] .lab-ring,.labart[data-hot="feather"] .lab-people{opacity:.28}
 .labart[data-hot="ring"] .lab-fred,.labart[data-hot="people"] .lab-fred{opacity:.16}
 .lab-hs{position:absolute;inset:0;width:100%;height:100%}
 .lab-hs .lz{cursor:pointer;outline:none}.lab-hs .lz *{fill:transparent}
-.lab-tag{position:absolute;transform:translate(-50%,-100%);font-family:var(--display);font-size:clamp(15px,1.9vw,20px);color:var(--green);white-space:nowrap;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;text-shadow:0 0 6px var(--paper,#F6F4EF),0 0 2px var(--paper,#F6F4EF)}
-.lab-tag[data-z="ring"]{transform:translate(0,-100%)}
+.lab-tag{position:absolute;transform:translate(-50%,0);font-family:var(--caps,Georgia,serif);font-size:clamp(8.5px,.82vw,10px);letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:#8a6a2c;white-space:nowrap;opacity:0;transition:opacity .35s;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:7px}
+.lab-tag::before{content:"";width:28px;height:1px;background:#B9573C}
+.lab-tag[data-z="ring"]{transform:none;align-items:flex-start}
 .labart[data-hot="people"] .lab-tag[data-z="people"],.labart[data-hot="feather"] .lab-tag[data-z="feather"],.labart[data-hot="ring"] .lab-tag[data-z="ring"]{opacity:1}
-@media (hover:none){.lab-tag{opacity:.95;font-size:13px}.labart[data-hot] .lab-l{opacity:1}}
+@media (hover:none){.lab-tag{display:none}.labart[data-hot] .lab-l{opacity:1}}
 @media (prefers-reduced-motion:reduce){.lab-l{animation:none!important}}
 .fold{margin:22px 0 6px;display:grid;gap:14px}
 .fold>details{border:1px solid #d8c9a9;border-radius:14px;background:#fffdf6;overflow:hidden}
@@ -1477,15 +1479,15 @@ function wireLoopMap(root) {
 }
 
 const LAB_ZONES = [
-  { k: 'people', i: 0, shape: '<rect x="490" y="345" width="470" height="300" rx="30"/>', lx: 725, ly: 330 },
-  { k: 'feather', i: 1, shape: '<path d="M680 900 1010 900 1490 650 1620 130 1530 140 1080 470 690 820Z"/>', lx: 1250, ly: 905 },
-  { k: 'ring', i: 2, shape: '<ellipse cx="600" cy="470" rx="480" ry="465"/>', lx: 30, ly: 60 }
+  { k: 'people', i: 0, shape: '<path d="M630 285 682 285 800 660 800 700 530 700 530 660Z"/>', lx: 832, ly: 660, rot: -39.2 },
+  { k: 'feather', i: 1, shape: '<path d="M680 900 1010 900 1490 650 1620 130 1530 140 1080 470 690 820Z"/>', lx: 1490, ly: 850 },
+  { k: 'ring', i: 2, shape: '<ellipse cx="600" cy="470" rx="480" ry="465"/>', lx: 20, ly: 896 }
 ];
 function labArtHtml(c) {
   const lay = (n) => `<img class="lab-l lab-${n}" src="art/lab-${n}.webp" alt="" aria-hidden="true" draggable="false">`;
   return `<div class="labart"><div class="lab-stage">${lay('ring')}${lay('fblack')}${lay('fred')}${lay('people')}
     <svg class="lab-hs" viewBox="0 0 1672 941" preserveAspectRatio="none" role="group" aria-label="${L('Three areas of work beyond the lab', '实验室之外的三个方面')}">${LAB_ZONES.map((z) => `<g class="lz" data-z="${z.k}" data-i="${z.i}" tabindex="0" role="button" aria-label="${esc(c.content[z.i].title)}">${z.shape}</g>`).join('')}</svg>
-    ${LAB_ZONES.map((z) => `<span class="lab-tag" data-z="${z.k}" style="left:${(z.lx / 1672 * 100).toFixed(1)}%;top:${(Math.min(z.ly, 930) / 941 * 100).toFixed(1)}%">${esc(c.content[z.i].title)}</span>`).join('')}</div></div>`;
+    ${LAB_ZONES.map((z) => `<span class="lab-tag" data-z="${z.k}" style="left:${(z.lx / 1672 * 100).toFixed(1)}%;top:${(Math.min(z.ly, 930) / 941 * 100).toFixed(1)}%${z.rot ? `;transform:translate(0,-50%) rotate(${z.rot}deg);transform-origin:0 50%;align-items:flex-start` : ''}">${esc(c.content[z.i].title)}</span>`).join('')}</div></div>`;
 }
 function wireLab(root) {
   const box = root.querySelector('.labart'); if (!box) return;
