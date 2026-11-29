@@ -352,6 +352,9 @@ a{color:inherit}
 .pubs .pt:hover{text-decoration:underline}
 .pubs .pm{display:block;margin-top:4px;font-size:15.5px;color:#33302a}
 .pubs .pd{display:block;margin-top:2px;font-size:13px;color:#7a7060;letter-spacing:.02em}
+.forge-st{aspect-ratio:1440/810}
+.forge-v{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;pointer-events:none;user-select:none}
+.labart[data-hot="smith"] .lab-tag[data-z="smith"],.labart[data-hot="tools"] .lab-tag[data-z="tools"]{opacity:1}
 .labart{margin:8px 0 22px}
 .labpane{scroll-margin-top:90px;animation:labIn .45s ease}
 .labpane>h2{margin-top:6px}
@@ -1494,6 +1497,16 @@ function labArtHtml(c) {
     <svg class="lab-hs" viewBox="0 0 1672 941" preserveAspectRatio="none" role="group" aria-label="${L('Three areas of work beyond the lab', '实验室之外的三个方面')}">${LAB_ZONES.map((z) => `<g class="lz" data-z="${z.k}" data-i="${z.i}" tabindex="0" role="button" aria-label="${esc(c.content[z.i].title)}">${z.shape}</g>`).join('')}</svg>
     ${LAB_ZONES.map((z) => `<span class="lab-tag" data-z="${z.k}" style="left:${(z.lx / 1672 * 100).toFixed(1)}%;top:${(Math.min(z.ly, 930) / 941 * 100).toFixed(1)}%${z.rot ? `;transform:translate(0,-50%) rotate(${z.rot}deg);transform-origin:0 50%;align-items:flex-start` : ''}">${esc(c.content[z.i].title)}</span>`).join('')}</div></div>`;
 }
+
+function forgeArtHtml(acc) {
+  const Z = [
+    { k: 'smith', i: 0, shape: '<rect x="620" y="0" width="405" height="745" rx="20"/>', lx: 330, ly: 330 },
+    { k: 'tools', i: 1, shape: '<rect x="25" y="520" width="525" height="228" rx="16"/><rect x="1028" y="465" width="335" height="285" rx="16"/>', lx: 288, ly: 768 }
+  ];
+  return `<div class="labart forge"><div class="lab-stage forge-st"><video class="forge-v" width="1440" height="810" autoplay muted loop playsinline preload="auto" poster="art/forge.jpg" aria-hidden="true" disablepictureinpicture><source src="art/forge.mp4" type="video/mp4"></video>
+    <svg class="lab-hs" viewBox="0 0 1440 810" preserveAspectRatio="none" role="group" aria-label="${L('What I bring, in two parts', '我能带来的两方面')}">${Z.map((z) => `<g class="lz" data-z="${z.k}" data-i="${z.i}" tabindex="0" role="button" aria-label="${esc(acc[z.i].t)}">${z.shape}</g>`).join('')}</svg>
+    ${Z.map((z) => `<span class="lab-tag" data-z="${z.k}" style="left:${(z.lx / 1440 * 100).toFixed(1)}%;top:${(z.ly / 810 * 100).toFixed(1)}%">${esc(acc[z.i].t)}</span>`).join('')}</div></div>`;
+}
 function wireLab(root) {
   const box = root.querySelector('.labart'); if (!box) return;
   const panes = [...root.querySelectorAll('.labpane')];
@@ -1907,7 +1920,8 @@ function openChapter(id) {
   let html = `<p class="num">${esc(numLabel(id))}</p><h1 id="sheetTitle">${esc(c.title)}</h1>
     ${SHOW_ART && p.art ? `<div class="hero solo">${art(p.art)}</div>` : ''}`;
   html += mediaHtml(MEDIA[id]);
-  if (id === 'FOUR') html += labArtHtml(c) + `<div class="labpanes">${c.content.map((sp, i) => `<section class="labpane" data-i="${i}" hidden><h2>${esc(sp.title)}</h2>${sp.sub ? `<p class="meta">${esc(sp.sub)}</p>` : ''}${blocksHtml(sp)}</section>`).join('')}</div>`;
+  if (id === 'TWO') { const acc = c.content.flatMap((sp) => sp.blocks || []).find((b) => b.acc).acc; html += forgeArtHtml(acc) + `<div class="labpanes">${acc.map((x, i) => `<section class="labpane" data-i="${i}" hidden><h2>${esc(x.t)}</h2>${x.d ? `<p class="meta">${esc(x.d)}</p>` : ''}${blocksHtml({ blocks: x.blocks })}</section>`).join('')}</div>`; }
+  else if (id === 'FOUR') html += labArtHtml(c) + `<div class="labpanes">${c.content.map((sp, i) => `<section class="labpane" data-i="${i}" hidden><h2>${esc(sp.title)}</h2>${sp.sub ? `<p class="meta">${esc(sp.sub)}</p>` : ''}${blocksHtml(sp)}</section>`).join('')}</div>`;
   else if (id === 'SEVEN') html += `<div class="fold">${c.content.map((sp) => `<details name="fold"><summary><span class="at">${esc(sp.title)}</span><span class="ad">${esc(foldDesc(id, sp))}</span></summary><div class="ab">${sp.sub ? `<p class="meta">${esc(sp.sub)}</p>` : ''}${blocksHtml(sp)}</div></details>`).join('')}</div>`;
   else for (const sp of c.content) {
     if (sp.kind === 'who') { html += whoHtml(); continue; }
@@ -1920,7 +1934,8 @@ function openChapter(id) {
     html += `<h2>${head}</h2>${cu.skills.length ? `<p class="skline">${both ? `<b>${L('Skills', '技能')}</b> ` : ''}${cu.skills.map(esc).join(' · ')}</p>` : ''}${cu.tools.length ? `<p class="skline">${both ? `<b>${L('Tools', '工具')}</b> ` : ''}${cu.tools.map(esc).join(' · ')}</p>` : ''}<p><button type="button" class="golink" data-map="${id}">${L('See how they connect to the rest of my work →', '查看它们如何与其他工作相连 →')}</button></p>`; }
   html += pager(id);
   showSheet(html);
-  if (id === 'FOUR') wireLab($('paper'));
+  if (id === 'FOUR' || id === 'TWO') wireLab($('paper'));
+  if (id === 'TWO') { const v = document.querySelector('.forge video'); if (v && reduce.matches) { const im = new Image(); im.src = 'art/forge.jpg'; im.alt = ''; im.className = 'forge-v'; v.replaceWith(im); } else if (v) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } }
   goStop(ITEMS.findIndex((it) => it.c && it.c.id === id));
 }
 const bookVars = (b) => { const [bg, fg, ac] = BOOK_COLORS[b.c]; return `--bc:${bg};--bt:${fg};--ba:${ac}`; };
