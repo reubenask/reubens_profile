@@ -1503,7 +1503,7 @@ function labArtHtml(c) {
 function forgeArtHtml(acc) {
   const Z = [
     { k: 'smith', i: 0, shape: '<rect x="570" y="0" width="458" height="810"/>', lx: 812, ly: 758 },
-    { k: 'tools', i: 1, shape: '<rect x="0" y="420" width="570" height="390"/><rect x="1028" y="250" width="412" height="560"/>', lx: 290, ly: 758 }
+    { k: 'tools', i: 1, shape: '<rect x="0" y="420" width="570" height="390"/><rect x="1028" y="250" width="412" height="560"/>', lx: 290, ly: 478 }
   ];
   return `<div class="labart forge"><div class="lab-stage forge-st"><video class="forge-v" width="1440" height="810" autoplay muted loop playsinline preload="auto" poster="art/forge.jpg" aria-hidden="true" disablepictureinpicture><source src="art/forge.mp4" type="video/mp4"></video>
     <svg class="lab-hs" viewBox="0 0 1440 810" preserveAspectRatio="none" role="group" aria-label="${L('What I bring, in two parts', '我能带来的两方面')}">${Z.map((z) => `<g class="lz" data-z="${z.k}" data-i="${z.i}" tabindex="0" role="button" aria-label="${esc(acc[z.i].t)}">${z.shape}</g>`).join('')}</svg>
