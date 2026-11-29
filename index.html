@@ -352,6 +352,31 @@ a{color:inherit}
 .pubs .pt:hover{text-decoration:underline}
 .pubs .pm{display:block;margin-top:4px;font-size:15.5px;color:#33302a}
 .pubs .pd{display:block;margin-top:2px;font-size:13px;color:#7a7060;letter-spacing:.02em}
+.labart{margin:8px 0 22px}
+.lab-stage{position:relative;aspect-ratio:1672/941;width:100%;max-width:980px;margin:0 auto}
+.lab-l{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;pointer-events:none;user-select:none;transition:opacity .4s,filter .4s}
+.lab-ring{transform-origin:43% 50%;animation:labSway 16s ease-in-out infinite alternate}
+.lab-fblack{transform-origin:42.2% 91.4%;animation:labFeather 7s ease-in-out infinite alternate}
+.lab-fred{transform-origin:57.7% 92%;animation:labFeather 5.6s ease-in-out -2.4s infinite alternate}
+.lab-people{transform-origin:43% 62%;transition:opacity .4s,transform .6s cubic-bezier(.3,.7,.2,1)}
+@keyframes labSway{from{transform:rotate(-3.2deg)}to{transform:rotate(3.2deg)}}
+@keyframes labFeather{from{transform:rotate(-1.6deg)}to{transform:rotate(2.2deg)}}
+@keyframes labFlutter{from{transform:rotate(-3.5deg)}to{transform:rotate(4deg)}}
+.labart[data-hot="ring"] .lab-ring{animation-duration:5s}
+.labart[data-hot="feather"] .lab-fblack{animation:labFlutter 1.6s ease-in-out infinite alternate}
+.labart[data-hot="feather"] .lab-fred{animation:labFlutter 1.3s ease-in-out -.5s infinite alternate}
+.labart[data-hot="people"] .lab-people{transform:scale(1.05)}
+.labart[data-hot="ring"] .lab-people,.labart[data-hot="ring"] .lab-fblack,.labart[data-hot="ring"] .lab-fred,
+.labart[data-hot="people"] .lab-ring,.labart[data-hot="people"] .lab-fblack,.labart[data-hot="people"] .lab-fred,
+.labart[data-hot="feather"] .lab-ring,.labart[data-hot="feather"] .lab-people{opacity:.28}
+.labart[data-hot="ring"] .lab-fred,.labart[data-hot="people"] .lab-fred{opacity:.16}
+.lab-hs{position:absolute;inset:0;width:100%;height:100%}
+.lab-hs .lz{cursor:pointer;outline:none}.lab-hs .lz *{fill:transparent}
+.lab-tag{position:absolute;transform:translate(-50%,-100%);font-family:var(--display);font-size:clamp(15px,1.9vw,20px);color:var(--green);white-space:nowrap;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;text-shadow:0 0 6px var(--paper,#F6F4EF),0 0 2px var(--paper,#F6F4EF)}
+.lab-tag[data-z="ring"]{transform:translate(0,-100%)}
+.labart[data-hot="people"] .lab-tag[data-z="people"],.labart[data-hot="feather"] .lab-tag[data-z="feather"],.labart[data-hot="ring"] .lab-tag[data-z="ring"]{opacity:1}
+@media (hover:none){.lab-tag{opacity:.95;font-size:13px}.labart[data-hot] .lab-l{opacity:1}}
+@media (prefers-reduced-motion:reduce){.lab-l{animation:none!important}}
 .fold{margin:22px 0 6px;display:grid;gap:14px}
 .fold>details{border:1px solid #d8c9a9;border-radius:14px;background:#fffdf6;overflow:hidden}
 .fold>details>summary{list-style:none;cursor:pointer;padding:20px 58px 20px 24px;position:relative;display:block}
@@ -1450,6 +1475,29 @@ function wireLoopMap(root) {
   new ResizeObserver(lay).observe(K); lay();
   return { open: (i) => { open = i; sel = -1; lay(); } };
 }
+
+const LAB_ZONES = [
+  { k: 'people', i: 0, shape: '<rect x="490" y="345" width="470" height="300" rx="30"/>', lx: 725, ly: 330 },
+  { k: 'feather', i: 1, shape: '<path d="M680 900 1010 900 1490 650 1620 130 1530 140 1080 470 690 820Z"/>', lx: 1250, ly: 905 },
+  { k: 'ring', i: 2, shape: '<ellipse cx="600" cy="470" rx="480" ry="465"/>', lx: 30, ly: 60 }
+];
+function labArtHtml(c) {
+  const lay = (n) => `<img class="lab-l lab-${n}" src="art/lab-${n}.webp" alt="" aria-hidden="true" draggable="false">`;
+  return `<div class="labart"><div class="lab-stage">${lay('ring')}${lay('fblack')}${lay('fred')}${lay('people')}
+    <svg class="lab-hs" viewBox="0 0 1672 941" preserveAspectRatio="none" role="group" aria-label="${L('Three areas of work beyond the lab', '实验室之外的三个方面')}">${LAB_ZONES.map((z) => `<g class="lz" data-z="${z.k}" data-i="${z.i}" tabindex="0" role="button" aria-label="${esc(c.content[z.i].title)}">${z.shape}</g>`).join('')}</svg>
+    ${LAB_ZONES.map((z) => `<span class="lab-tag" data-z="${z.k}" style="left:${(z.lx / 1672 * 100).toFixed(1)}%;top:${(Math.min(z.ly, 930) / 941 * 100).toFixed(1)}%">${esc(c.content[z.i].title)}</span>`).join('')}</div></div>`;
+}
+function wireLab(root) {
+  const box = root.querySelector('.labart'); if (!box) return;
+  const folds = [...root.querySelectorAll('.fold > details')];
+  const set = (z) => { box.dataset.hot = z || ''; };
+  box.querySelectorAll('.lz').forEach((g) => {
+    g.addEventListener('pointerenter', () => set(g.dataset.z)); g.addEventListener('pointerleave', () => set(''));
+    g.addEventListener('focus', () => set(g.dataset.z)); g.addEventListener('blur', () => set(''));
+    const go = () => { const d = folds[+g.dataset.i]; if (!d) return; d.open = true; set(g.dataset.z); setTimeout(() => d.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }), 60); };
+    g.addEventListener('click', go); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+}
 function wireCover(root) {
   const c = root.querySelector('.cover'); if (!c) return;
   wireLoopMap(c);
@@ -1851,6 +1899,7 @@ function openChapter(id) {
   let html = `<p class="num">${esc(numLabel(id))}</p><h1 id="sheetTitle">${esc(c.title)}</h1>
     ${SHOW_ART && p.art ? `<div class="hero solo">${art(p.art)}</div>` : ''}`;
   html += mediaHtml(MEDIA[id]);
+  if (id === 'FOUR') html += labArtHtml(c);
   if (id === 'FOUR' || id === 'SEVEN') html += `<div class="fold">${c.content.map((sp) => `<details name="fold"><summary><span class="at">${esc(sp.title)}</span><span class="ad">${esc(foldDesc(id, sp))}</span></summary><div class="ab">${sp.sub ? `<p class="meta">${esc(sp.sub)}</p>` : ''}${blocksHtml(sp)}</div></details>`).join('')}</div>`;
   else for (const sp of c.content) {
     if (sp.kind === 'who') { html += whoHtml(); continue; }
@@ -1863,6 +1912,7 @@ function openChapter(id) {
     html += `<h2>${head}</h2>${cu.skills.length ? `<p class="skline">${both ? `<b>${L('Skills', '技能')}</b> ` : ''}${cu.skills.map(esc).join(' · ')}</p>` : ''}${cu.tools.length ? `<p class="skline">${both ? `<b>${L('Tools', '工具')}</b> ` : ''}${cu.tools.map(esc).join(' · ')}</p>` : ''}<p><button type="button" class="golink" data-map="${id}">${L('See how they connect to the rest of my work →', '查看它们如何与其他工作相连 →')}</button></p>`; }
   html += pager(id);
   showSheet(html);
+  if (id === 'FOUR') wireLab($('paper'));
   goStop(ITEMS.findIndex((it) => it.c && it.c.id === id));
 }
 const bookVars = (b) => { const [bg, fg, ac] = BOOK_COLORS[b.c]; return `--bc:${bg};--bt:${fg};--ba:${ac}`; };
