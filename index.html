@@ -1509,7 +1509,8 @@ function forgeArtHtml(acc) {
 }
 function wireLab(root) {
   const box = root.querySelector('.labart'); if (!box) return;
-  const panes = [...root.querySelectorAll('.labpane')];
+  const accs = [...root.querySelectorAll('.acc > details')], usePanes = !!root.querySelector('.labpane');
+  const panes = usePanes ? [...root.querySelectorAll('.labpane')] : accs.map((d) => ({ get hidden() { return !d.open; }, set hidden(v) { d.open = !v; }, dataset: { i: String(accs.indexOf(d)) }, scrollIntoView: (o) => d.scrollIntoView(o) }));
   let pick = '';
   const set = (z) => { box.dataset.hot = z || pick; };
   box.querySelectorAll('.lz').forEach((g) => {
@@ -1920,7 +1921,7 @@ function openChapter(id) {
   let html = `<p class="num">${esc(numLabel(id))}</p><h1 id="sheetTitle">${esc(c.title)}</h1>
     ${SHOW_ART && p.art ? `<div class="hero solo">${art(p.art)}</div>` : ''}`;
   html += mediaHtml(MEDIA[id]);
-  if (id === 'TWO') { const acc = c.content.flatMap((sp) => sp.blocks || []).find((b) => b.acc).acc; html += forgeArtHtml(acc) + `<div class="labpanes">${acc.map((x, i) => `<section class="labpane" data-i="${i}" hidden><h2>${esc(x.t)}</h2>${x.d ? `<p class="meta">${esc(x.d)}</p>` : ''}${blocksHtml({ blocks: x.blocks })}</section>`).join('')}</div>`; }
+  if (id === 'TWO') { const acc = c.content.flatMap((sp) => sp.blocks || []).find((b) => b.acc).acc; html += forgeArtHtml(acc); for (const sp of c.content) html += `<h2>${esc(sp.title)}</h2>${sp.sub ? `<p class="meta">${esc(sp.sub)}</p>` : ''}${blocksHtml(sp)}`; }
   else if (id === 'FOUR') html += labArtHtml(c) + `<div class="labpanes">${c.content.map((sp, i) => `<section class="labpane" data-i="${i}" hidden><h2>${esc(sp.title)}</h2>${sp.sub ? `<p class="meta">${esc(sp.sub)}</p>` : ''}${blocksHtml(sp)}</section>`).join('')}</div>`;
   else if (id === 'SEVEN') html += `<div class="fold">${c.content.map((sp) => `<details name="fold"><summary><span class="at">${esc(sp.title)}</span><span class="ad">${esc(foldDesc(id, sp))}</span></summary><div class="ab">${sp.sub ? `<p class="meta">${esc(sp.sub)}</p>` : ''}${blocksHtml(sp)}</div></details>`).join('')}</div>`;
   else for (const sp of c.content) {
