@@ -353,6 +353,9 @@ a{color:inherit}
 .pubs .pm{display:block;margin-top:4px;font-size:15.5px;color:#33302a}
 .pubs .pd{display:block;margin-top:2px;font-size:13px;color:#7a7060;letter-spacing:.02em}
 .labart{margin:8px 0 22px}
+.labpane{scroll-margin-top:90px;animation:labIn .45s ease}
+.labpane>h2{margin-top:6px}
+@keyframes labIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .lab-stage{position:relative;aspect-ratio:1672/941;width:100%;max-width:980px;margin:0 auto}
 .lab-l{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;pointer-events:none;user-select:none;transition:opacity .4s,filter .4s}
 .lab-ring{transform-origin:39.2% 31.7%;animation:labSway 14s ease-in-out infinite alternate}
@@ -1491,12 +1494,13 @@ function labArtHtml(c) {
 }
 function wireLab(root) {
   const box = root.querySelector('.labart'); if (!box) return;
-  const folds = [...root.querySelectorAll('.fold > details')];
-  const set = (z) => { box.dataset.hot = z || ''; };
+  const panes = [...root.querySelectorAll('.labpane')];
+  let pick = '';
+  const set = (z) => { box.dataset.hot = z || pick; };
   box.querySelectorAll('.lz').forEach((g) => {
     g.addEventListener('pointerenter', () => set(g.dataset.z)); g.addEventListener('pointerleave', () => set(''));
     g.addEventListener('focus', () => set(g.dataset.z)); g.addEventListener('blur', () => set(''));
-    const go = () => { const d = folds[+g.dataset.i]; if (!d) return; d.open = true; set(g.dataset.z); setTimeout(() => d.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }), 60); };
+    const go = () => { const i = +g.dataset.i; pick = g.dataset.z; panes.forEach((p) => { p.hidden = +p.dataset.i !== i; }); box.querySelectorAll('.lz').forEach((x) => x.setAttribute('aria-pressed', String(x === g))); set(pick); const p = panes[i]; if (p) setTimeout(() => p.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }), 40); };
     g.addEventListener('click', go); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   });
 }
@@ -1901,8 +1905,8 @@ function openChapter(id) {
   let html = `<p class="num">${esc(numLabel(id))}</p><h1 id="sheetTitle">${esc(c.title)}</h1>
     ${SHOW_ART && p.art ? `<div class="hero solo">${art(p.art)}</div>` : ''}`;
   html += mediaHtml(MEDIA[id]);
-  if (id === 'FOUR') html += labArtHtml(c);
-  if (id === 'FOUR' || id === 'SEVEN') html += `<div class="fold">${c.content.map((sp) => `<details name="fold"><summary><span class="at">${esc(sp.title)}</span><span class="ad">${esc(foldDesc(id, sp))}</span></summary><div class="ab">${sp.sub ? `<p class="meta">${esc(sp.sub)}</p>` : ''}${blocksHtml(sp)}</div></details>`).join('')}</div>`;
+  if (id === 'FOUR') html += labArtHtml(c) + `<div class="labpanes">${c.content.map((sp, i) => `<section class="labpane" data-i="${i}" hidden><h2>${esc(sp.title)}</h2>${sp.sub ? `<p class="meta">${esc(sp.sub)}</p>` : ''}${blocksHtml(sp)}</section>`).join('')}</div>`;
+  else if (id === 'SEVEN') html += `<div class="fold">${c.content.map((sp) => `<details name="fold"><summary><span class="at">${esc(sp.title)}</span><span class="ad">${esc(foldDesc(id, sp))}</span></summary><div class="ab">${sp.sub ? `<p class="meta">${esc(sp.sub)}</p>` : ''}${blocksHtml(sp)}</div></details>`).join('')}</div>`;
   else for (const sp of c.content) {
     if (sp.kind === 'who') { html += whoHtml(); continue; }
     const body = `<div>${sp.sub ? `<p class="meta">${esc(sp.sub)}</p>` : ''}${blocksHtml(sp)}</div>`;
