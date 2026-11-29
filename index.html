@@ -1500,7 +1500,7 @@ function wireLab(root) {
   box.querySelectorAll('.lz').forEach((g) => {
     g.addEventListener('pointerenter', () => set(g.dataset.z)); g.addEventListener('pointerleave', () => set(''));
     g.addEventListener('focus', () => set(g.dataset.z)); g.addEventListener('blur', () => set(''));
-    const go = () => { const i = +g.dataset.i; pick = g.dataset.z; panes.forEach((p) => { p.hidden = +p.dataset.i !== i; }); box.querySelectorAll('.lz').forEach((x) => x.setAttribute('aria-pressed', String(x === g))); set(pick); const p = panes[i]; if (p) setTimeout(() => p.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }), 40); };
+    const go = () => { const i = +g.dataset.i; if (pick === g.dataset.z && panes[i] && !panes[i].hidden) { panes[i].hidden = true; pick = ''; g.setAttribute('aria-pressed', 'false'); set(''); return; } pick = g.dataset.z; panes.forEach((p) => { p.hidden = +p.dataset.i !== i; }); box.querySelectorAll('.lz').forEach((x) => x.setAttribute('aria-pressed', String(x === g))); set(pick); const p = panes[i]; if (p) setTimeout(() => p.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }), 40); };
     g.addEventListener('click', go); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   });
 }
