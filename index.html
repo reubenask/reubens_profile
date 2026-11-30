@@ -363,7 +363,8 @@ a{color:inherit}
 .pubs .pd{display:block;margin-top:2px;font-size:13px;color:#7a7060;letter-spacing:.02em}
 .forge .ftag{pointer-events:auto;cursor:pointer;opacity:.55}.forge .ftag:hover{opacity:1}
 @media (hover:none){.forge .ftag{display:flex;opacity:.8;font-size:8.5px;letter-spacing:.14em;gap:4px}.forge .ftag::before{width:16px}}
-.forge .ftag[data-z="tools"]{white-space:normal;width:15em;text-align:center;line-height:1.5}
+.forge:not(.hands) .ftag[data-z="tools"]{white-space:normal;width:15em;text-align:center;line-height:1.5}
+.hands .ftag[data-z="tools"]{white-space:normal;width:17em;text-align:center;line-height:1.5}
 .forge-st{aspect-ratio:1440/810}
 .forge-v{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;pointer-events:none;user-select:none}
 .labart[data-hot="smith"] .lab-tag[data-z="smith"],.labart[data-hot="tools"] .lab-tag[data-z="tools"]{opacity:1}
@@ -1508,6 +1509,16 @@ function labArtHtml(c) {
     ${LAB_ZONES.map((z) => `<span class="lab-tag" data-z="${z.k}" style="left:${(z.lx / 1672 * 100).toFixed(1)}%;top:${(Math.min(z.ly, 930) / 941 * 100).toFixed(1)}%${z.rot ? `;transform:translate(0,-50%) rotate(${z.rot}deg);transform-origin:0 50%;align-items:flex-start` : ''}">${esc(c.content[z.i].title)}</span>`).join('')}</div></div>`;
 }
 
+
+function handsArtHtml(acc) {
+  const Z = [
+    { k: 'smith', i: 0, shape: '<rect x="0" y="120" width="640" height="520"/>', lx: 300, ly: 590 },
+    { k: 'tools', i: 1, shape: '<rect x="640" y="120" width="640" height="520"/>', lx: 1010, ly: 545 }
+  ];
+  return `<div class="labart forge hands"><div class="lab-stage forge-st"><video class="forge-v" width="1280" height="720" autoplay muted loop playsinline preload="auto" poster="${ASSET('hands', 'jpg')}" aria-hidden="true" disablepictureinpicture><source src="${VSRC('hands')}" type="video/mp4"></video>
+    <svg class="lab-hs" viewBox="0 0 1280 720" preserveAspectRatio="none" role="group" aria-label="${L('Two strands of research', '两条研究方向')}">${Z.map((z) => `<g class="lz" data-z="${z.k}" data-i="${z.i}" tabindex="0" role="button" aria-label="${esc(acc[z.i].t)}">${z.shape}</g>`).join('')}</svg>
+    ${Z.map((z) => `<span class="lab-tag ftag" data-z="${z.k}" data-i="${z.i}" style="left:${(z.lx / 1280 * 100).toFixed(1)}%;top:${(z.ly / 720 * 100).toFixed(1)}%">${esc(acc[z.i].t)}</span>`).join('')}</div></div>`;
+}
 function forgeArtHtml(acc) {
   const Z = [
     { k: 'smith', i: 0, shape: '<rect x="570" y="0" width="458" height="810"/>', lx: 812, ly: 758 },
@@ -1519,11 +1530,11 @@ function forgeArtHtml(acc) {
 }
 
 const SMALL = Math.min(screen.width, innerWidth) <= 760;
-const ASSET = (n, ext) => `art/${n}${SMALL && (n === 'wwh' || n === 'forge') ? '-m' : ''}.${ext}`;
+const ASSET = (n, ext) => `art/${n}${SMALL && (n === 'wwh' || n === 'forge' || n === 'hands') ? '-m' : ''}.${ext}`;
 const BLOB = {};
 function warmAssets() {
-  const vids = [ASSET('wwh', 'mp4'), ASSET('forge', 'mp4')];
-  const imgs = [ASSET('wwh', 'jpg'), ASSET('forge', 'jpg'), 'art/lab-ring.webp', 'art/lab-people.webp', 'art/lab-fblack.webp', 'art/lab-fred.webp'];
+  const vids = [ASSET('wwh', 'mp4'), ASSET('forge', 'mp4'), ASSET('hands', 'mp4')];
+  const imgs = [ASSET('wwh', 'jpg'), ASSET('forge', 'jpg'), ASSET('hands', 'jpg'), 'art/lab-ring.webp', 'art/lab-people.webp', 'art/lab-fblack.webp', 'art/lab-fred.webp'];
   imgs.forEach((u) => { const i = new Image(); i.decoding = 'async'; i.src = u; });
   vids.forEach((u) => fetch(u).then((r) => r.ok ? r.blob() : null).then((b) => { if (b) BLOB[u] = URL.createObjectURL(b); }).catch(() => {}));
 }
@@ -1945,6 +1956,7 @@ function openChapter(id) {
     ${SHOW_ART && p.art ? `<div class="hero solo">${art(p.art)}</div>` : ''}`;
   html += mediaHtml(MEDIA[id]);
   if (id === 'TWO') { const acc = c.content.flatMap((sp) => sp.blocks || []).find((b) => b.acc).acc; html += forgeArtHtml(acc) + `<div class="labpanes">${acc.map((x, i) => `<section class="labpane" data-i="${i}" hidden><h2>${esc(x.t)}</h2>${x.d ? `<p class="meta">${esc(x.d)}</p>` : ''}${blocksHtml({ blocks: x.blocks })}</section>`).join('')}</div>`; }
+  else if (id === 'THREE') { const acc = c.content.flatMap((sp) => sp.blocks || []).find((b) => b.acc).acc; html += handsArtHtml(acc) + `<div class="labpanes">${acc.map((x, i) => `<section class="labpane" data-i="${i}" hidden><h2>${esc(x.t)}</h2>${x.d ? `<p class="meta">${esc(x.d)}</p>` : ''}${blocksHtml({ blocks: x.blocks })}</section>`).join('')}</div>`; }
   else if (id === 'FOUR') html += labArtHtml(c) + `<div class="labpanes">${c.content.map((sp, i) => `<section class="labpane" data-i="${i}" hidden><h2>${esc(sp.title)}</h2>${sp.sub ? `<p class="meta">${esc(sp.sub)}</p>` : ''}${blocksHtml(sp)}</section>`).join('')}</div>`;
   else if (id === 'SEVEN') html += `<div class="fold">${c.content.map((sp) => `<details name="fold"><summary><span class="at">${esc(sp.title)}</span><span class="ad">${esc(foldDesc(id, sp))}</span></summary><div class="ab">${sp.sub ? `<p class="meta">${esc(sp.sub)}</p>` : ''}${blocksHtml(sp)}</div></details>`).join('')}</div>`;
   else for (const sp of c.content) {
@@ -1958,7 +1970,8 @@ function openChapter(id) {
     html += `<h2>${head}</h2>${cu.skills.length ? `<p class="skline">${both ? `<b>${L('Skills', '技能')}</b> ` : ''}${cu.skills.map(esc).join(' · ')}</p>` : ''}${cu.tools.length ? `<p class="skline">${both ? `<b>${L('Tools', '工具')}</b> ` : ''}${cu.tools.map(esc).join(' · ')}</p>` : ''}<p><button type="button" class="golink" data-map="${id}">${L('See how they connect to the rest of my work →', '查看它们如何与其他工作相连 →')}</button></p>`; }
   html += pager(id);
   showSheet(html);
-  if (id === 'FOUR' || id === 'TWO') wireLab($('paper'));
+  if (id === 'FOUR' || id === 'TWO' || id === 'THREE') wireLab($('paper'));
+  if (id === 'THREE') { const v = document.querySelector('.hands video'); if (v && reduce.matches) { const im = new Image(); im.src = ASSET('hands', 'jpg'); im.alt = ''; im.className = 'forge-v'; v.replaceWith(im); } else if (v) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } }
   if (id === 'TWO') { const v = document.querySelector('.forge video'); if (v && reduce.matches) { const im = new Image(); im.src = ASSET('forge', 'jpg'); im.alt = ''; im.className = 'forge-v'; v.replaceWith(im); } else if (v) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } }
   goStop(ITEMS.findIndex((it) => it.c && it.c.id === id));
 }
