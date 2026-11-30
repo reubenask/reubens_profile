@@ -629,14 +629,6 @@ a{color:inherit}
   .top{background:linear-gradient(#0a2018 0,#0a2018e6 55%,#0a201800 100%);padding-bottom:22px}
 }
 </style>
-<link rel="preload" as="image" href="art/wwh.jpg">
-<link rel="prefetch" href="art/wwh.mp4">
-<link rel="prefetch" href="art/forge.jpg">
-<link rel="prefetch" href="art/forge.mp4">
-<link rel="prefetch" href="art/lab-ring.webp">
-<link rel="prefetch" href="art/lab-people.webp">
-<link rel="prefetch" href="art/lab-fblack.webp">
-<link rel="prefetch" href="art/lab-fred.webp">
 </head>
 <body>
 <header class="top">
@@ -1409,7 +1401,7 @@ const DRIFT = {"rings": ["M 662.000,748.004 C 608.973,744.815 565.958,725.041 54
 function coverHtml() {
   const alt = L('An illustrated man walks past three plaques: Who, What and How', '一幅插画：一个人走过“谁、做什么、怎么做”三块铭牌');
   const hs = (k, label, shape) => `<g class="hs" data-k="${k}" tabindex="0" role="button" aria-label="${label}">${shape}</g>`;
-  const art = `<video class="wwh" width="1440" height="810" autoplay muted loop playsinline preload="auto" poster="art/wwh.jpg" aria-label="${esc(alt)}" disablepictureinpicture><source src="art/wwh.mp4" type="video/mp4"></video><svg viewBox="0 0 1600 900" focusable="false" aria-hidden="false">
+  const art = `<video class="wwh" width="1440" height="810" autoplay muted loop playsinline preload="auto" poster="${ASSET('wwh', 'jpg')}" aria-label="${esc(alt)}" disablepictureinpicture><source src="${VSRC('wwh')}" type="video/mp4"></video><svg viewBox="0 0 1600 900" focusable="false" aria-hidden="false">
     ${hs(0, 'Who', '<ellipse cx="529" cy="231" rx="106" ry="106"/>')}${hs(1, 'What', '<rect x="626" y="617" width="330" height="170" rx="14"/>')}${hs(2, 'How', '<ellipse cx="1184" cy="431" rx="252" ry="284"/>')}</svg>`;
   const who = ZH ? `<p>我善于解决问题，是一名用户行为架构师，关注人们如何在系统中思考、行动和适应。</p><p>我能发现哪里让人用得不顺，界定真正的问题，并给出实用的解决方案：产品、原型、学习项目，以及一个组织的运作方式。</p><p>我曾从零创建并带领团队，设计 AI 课程并培训教师使用 AI，还为一家公司搭建了组织结构和衡量目标的统一方法。</p><p>我的工作横跨工程、设计与教育，也横跨不同文化，用英语和普通话把复杂的想法变成人们用得上的东西。</p>`
     : `<p>I am a problem solver and user behavior architect focused on how people think, act and adapt within systems.</p><p>I notice what isn't working for people, define the real problem, and build practical solutions: products, prototypes, learning programs and the way an organisation runs.</p><p>I have founded and led a team from scratch, designed AI curricula and trained teachers to use AI, and developed a company's organisational structure and standardised ways of measuring its goals.</p><p>I work across engineering, design and education, and across cultures in English and Mandarin, turning complex ideas into things people can use.</p>`;
@@ -1519,12 +1511,24 @@ function labArtHtml(c) {
 function forgeArtHtml(acc) {
   const Z = [
     { k: 'smith', i: 0, shape: '<rect x="570" y="0" width="458" height="810"/>', lx: 812, ly: 758 },
-    { k: 'tools', i: 1, shape: '<rect x="0" y="420" width="570" height="390"/><rect x="1028" y="250" width="412" height="560"/>', lx: 290, ly: 478 }
+    { k: 'tools', i: 1, shape: '<rect x="0" y="420" width="570" height="390"/><rect x="1028" y="250" width="412" height="560"/>', lx: 290, ly: 262 }
   ];
-  return `<div class="labart forge"><div class="lab-stage forge-st"><video class="forge-v" width="1440" height="810" autoplay muted loop playsinline preload="auto" poster="art/forge.jpg" aria-hidden="true" disablepictureinpicture><source src="art/forge.mp4" type="video/mp4"></video>
+  return `<div class="labart forge"><div class="lab-stage forge-st"><video class="forge-v" width="1440" height="810" autoplay muted loop playsinline preload="auto" poster="${ASSET('forge', 'jpg')}" aria-hidden="true" disablepictureinpicture><source src="${VSRC('forge')}" type="video/mp4"></video>
     <svg class="lab-hs" viewBox="0 0 1440 810" preserveAspectRatio="none" role="group" aria-label="${L('What I bring, in two parts', '我能带来的两方面')}">${Z.map((z) => `<g class="lz" data-z="${z.k}" data-i="${z.i}" tabindex="0" role="button" aria-label="${esc(acc[z.i].t)}">${z.shape}</g>`).join('')}</svg>
     ${Z.map((z) => `<span class="lab-tag ftag" data-z="${z.k}" data-i="${z.i}" style="left:${(z.lx / 1440 * 100).toFixed(1)}%;top:${(z.ly / 810 * 100).toFixed(1)}%">${esc(acc[z.i].t)}</span>`).join('')}</div></div>`;
 }
+
+const SMALL = Math.min(screen.width, innerWidth) <= 760;
+const ASSET = (n, ext) => `art/${n}${SMALL && (n === 'wwh' || n === 'forge') ? '-m' : ''}.${ext}`;
+const BLOB = {};
+function warmAssets() {
+  const vids = [ASSET('wwh', 'mp4'), ASSET('forge', 'mp4')];
+  const imgs = [ASSET('wwh', 'jpg'), ASSET('forge', 'jpg'), 'art/lab-ring.webp', 'art/lab-people.webp', 'art/lab-fblack.webp', 'art/lab-fred.webp'];
+  imgs.forEach((u) => { const i = new Image(); i.decoding = 'async'; i.src = u; });
+  vids.forEach((u) => fetch(u).then((r) => r.ok ? r.blob() : null).then((b) => { if (b) BLOB[u] = URL.createObjectURL(b); }).catch(() => {}));
+}
+const VSRC = (n) => BLOB[ASSET(n, 'mp4')] || ASSET(n, 'mp4');
+if (document.readyState === 'complete') setTimeout(warmAssets, 300); else addEventListener('load', () => setTimeout(warmAssets, 300));
 function wireLab(root) {
   const box = root.querySelector('.labart'); if (!box) return;
   box.querySelectorAll('.ftag').forEach((t) => t.addEventListener('click', () => box.querySelector(`.lz[data-z="${t.dataset.z}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true }))));
@@ -1542,7 +1546,7 @@ function wireLab(root) {
 function wireCover(root) {
   const c = root.querySelector('.cover'); if (!c) return;
   wireLoopMap(c);
-  const vid = c.querySelector('.wwh'); if (vid && reduce.matches) { const im = new Image(); im.className = 'wwh'; im.src = 'art/wwh.jpg'; im.alt = vid.getAttribute('aria-label') || ''; im.width = 1440; im.height = 810; vid.replaceWith(im); } else if (vid) { const p = vid.play(); if (p && p.catch) p.catch(() => {}); }
+  const vid = c.querySelector('.wwh'); if (vid && reduce.matches) { const im = new Image(); im.className = 'wwh'; im.src = ASSET('wwh', 'jpg'); im.alt = vid.getAttribute('aria-label') || ''; im.width = 1440; im.height = 810; vid.replaceWith(im); } else if (vid) { const p = vid.play(); if (p && p.catch) p.catch(() => {}); }
   const panes = [...c.querySelectorAll('.cv-pane')], hs = [...c.querySelectorAll('.hs')];
   let cur = -1;
   const show = (i) => { cur = cur === i ? -1 : i; panes.forEach((p, j) => { p.hidden = j !== cur; }); hs.forEach((h, j) => h.classList.toggle('on', j === cur)); if (cur >= 0) setTimeout(() => panes[cur].scrollIntoView({ block: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' }), 80); };
@@ -1955,7 +1959,7 @@ function openChapter(id) {
   html += pager(id);
   showSheet(html);
   if (id === 'FOUR' || id === 'TWO') wireLab($('paper'));
-  if (id === 'TWO') { const v = document.querySelector('.forge video'); if (v && reduce.matches) { const im = new Image(); im.src = 'art/forge.jpg'; im.alt = ''; im.className = 'forge-v'; v.replaceWith(im); } else if (v) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } }
+  if (id === 'TWO') { const v = document.querySelector('.forge video'); if (v && reduce.matches) { const im = new Image(); im.src = ASSET('forge', 'jpg'); im.alt = ''; im.className = 'forge-v'; v.replaceWith(im); } else if (v) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } }
   goStop(ITEMS.findIndex((it) => it.c && it.c.id === id));
 }
 const bookVars = (b) => { const [bg, fg, ac] = BOOK_COLORS[b.c]; return `--bc:${bg};--bt:${fg};--ba:${ac}`; };
