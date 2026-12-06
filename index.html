@@ -1911,6 +1911,7 @@ function showSheet(html, map) {
   if ($('sheet').hidden) lastFocus = document.activeElement;
   const paper = $('paper');
   paper.innerHTML = html;
+  if (ZH) { const w = document.createTreeWalker(paper, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.nodeValue.includes('工作负荷') && !n.parentElement.closest('h1,h2,h3,button,svg,.lab-tag,.ftag,summary,.num,.lm,.lm-list,.km') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP }); let n; while ((n = w.nextNode())) { const v = n.nodeValue; if (v.includes('（Workload）')) break; let i = -1, k = 0; while ((k = v.indexOf('工作负荷', k)) >= 0) { const pre = v.slice(0, k); if (pre.split('（').length === pre.split('）').length) { i = k; break; } k++; } if (i >= 0) { n.nodeValue = v.slice(0, i + 4) + '（Workload）' + v.slice(i + 4); break; } } }
   $('sheet').classList.toggle('map', !!map); $('sheet').classList.remove('books');
   $('sheet').hidden = false; $('sheet').scrollTop = 0;
   document.body.classList.add('locked');
