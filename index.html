@@ -310,6 +310,20 @@ a{color:inherit}
 .lm-used{display:block;margin-top:4px;font-size:12.5px;font-style:normal;letter-spacing:.02em;color:#7d7766}.lm-used .golink{font-size:12.5px;margin:0 1px}
 .lm-list .lm-used{margin-top:3px}
 .mapcard{margin-top:14px}
+.skf{margin:34px 0 8px;border:1px solid #d8c9a9;border-radius:16px;background:#fffdf6}
+.skf>summary{list-style:none;display:flex;align-items:center;gap:16px;padding:16px 22px;cursor:pointer}
+.skf>summary::-webkit-details-marker{display:none}
+.skf-ic{flex:none;width:52px;height:52px}.skf-ic svg{width:100%;height:100%;display:block}
+.skf-tx b{display:block;font-family:var(--display);font-weight:600;font-size:clamp(20px,2.4vw,25px);color:var(--green);line-height:1.15}
+.skf-tx small{display:block;margin-top:4px;font-family:var(--caps,Georgia,serif);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#9a7a3a}
+.skf-pm{margin-left:auto;font:300 30px/1 var(--display);color:#a0583a}.skf-pm::after{content:"+"}.skf[open] .skf-pm::after{content:"\2212"}
+.skf-b{padding:0 16px 18px}
+.lm.lm-mini{height:610px}
+.sktools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 6px 4px}
+.sktools b{font-family:var(--caps,Georgia,serif);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#a0583a;margin-right:4px}
+.sktools span{border:1px solid #d8c9a9;border-radius:999px;padding:4px 12px;font-size:14px;color:#3d3a33;background:#fffdf8}
+.skf-more{margin:12px 6px 0}
+@media (max-width:640px){.lm.lm-mini{height:540px}.skf>summary{padding:14px 16px;gap:12px}.skf-ic{width:42px;height:42px}.skf-b{padding:0 8px 14px}}
 .lm-list{display:none}
 @media (max-width:640px){
  .lm{height:560px;margin:4px -6px}
@@ -1455,24 +1469,31 @@ const LOOP_CATS = [
 ];
 const WHY_ORDER = ['THREE', 'FOUR', 'SEVEN', 'FIVE', 'ONE', 'TWO', 'SIX'];
 const loopUsed = (t) => `<span class="lm-used">${L('Used in', '用于')} ${t.ch.map((c) => `<button type="button" class="golink" data-nav="${c}" title="${esc(chName(c))}">${ZH ? '第' + NUM_ZH[c] + '章' : numWord(['ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN'].indexOf(c) + 1)}</button>`).join(ZH ? '、' : ', ')}</span>`;
-const loopWhy = (t) => { const c = WHY_ORDER.find((k) => t.why[k]); return [c, t.why[c]]; };
+const loopWhy = (t, ch) => { const c = ch && t.why[ch] ? ch : WHY_ORDER.find((k) => t.why[k]); return [c, t.why[c]]; };
+const LM_REG = []; const lmCats = (ch) => ch ? LOOP_CATS.map((c) => ({ ...c, k: c.k.filter(([t]) => THREADS[t].ch.includes(ch)) })).filter((c) => c.k.length) : LOOP_CATS;
 const SEAL = `<svg class="lm-seal" viewBox="-100 -100 200 200" aria-hidden="true"><circle r="96" fill="#fffdf8" stroke="#05553F" stroke-width="1.6"/><g transform="translate(-6,4)"><path d="M-46 10C-46-30-6-38 14-16C34 6 60 4 60-14C60-34 34-38 14-16C-6 6-46 50-46 10Z" fill="none" stroke="#05553F" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-50 18C-56-36-2-44 18-18" fill="none" stroke="#05553F" stroke-width="1" opacity=".5"/></g><g transform="translate(-26,-27) scale(1.15)" fill="#05553F"><circle cx="0" cy="-15" r="3"/><path d="M-1.5-11 2-11 3.2-2 6.5 6 4.6 6.8 1.2-.5-1.8 6.8-3.8 6-1-2-2.6-6-6-2-7.2-3.2-3-9Z"/></g><rect x="52" y="48" width="16" height="7" fill="#B9573C"/></svg>`;
-function loopMapHtml(more = true) {
-  const cats = LOOP_CATS.map((c, i) => `<div class="lm-n lm-cat" data-c="${i}" tabindex="0" role="button" aria-expanded="false"><span class="lm-ic">${lic(c.ic)}</span><span class="lm-lb"><span class="lm-nm">${esc(c.n)}</span><span class="lm-ct">${c.k.length} ${L('SKILLS', '项技能')}</span></span></div>`).join('');
-  const kids = LOOP_CATS.map((c, i) => c.k.map(([t, ic], j) => `<div class="lm-n lm-kid" data-c="${i}" data-j="${j}" tabindex="-1" role="button"><span class="lm-ic">${lic(ic)}</span><span class="lm-lb"><span class="lm-nm">${esc(THREADS[t].t)}</span></span></div>`).join('')).join('');
-  const list = LOOP_CATS.map((c) => `<details name="lmf"><summary><span class="lm-ic">${lic(c.ic)}</span><span><b>${esc(c.n)}</b><small>${c.k.length} ${L('SKILLS', '项技能')}</small></span></summary><ul>${c.k.map(([t, ic]) => { const [ch, w] = loopWhy(THREADS[t]); return `<li><span class="lm-ic">${lic(ic)}</span><span><b>${esc(THREADS[t].t)}</b><small>${esc(w)}</small>${loopUsed(THREADS[t])}</span></li>`; }).join('')}</ul></details>`).join('');
-  return `<div class="lm" id="lm"><svg class="lm-bg" aria-hidden="true"></svg><svg class="lm-ln" aria-hidden="true"></svg><p class="lm-head"></p><button type="button" class="lm-back">${L('← All skills', '← 全部技能')}</button><div class="lm-core">${SEAL}<p class="lm-t"${ZH ? ' style="font-style:normal"' : ''}>${L('Human in the loop', '人在回路')}</p><p class="lm-s">${L('WHAT I BRING', '我能带来什么')}</p></div>${cats}${kids}<div class="lm-pill" aria-live="polite"></div></div><div class="lm-list"><div class="lm-core">${SEAL}<p class="lm-t"${ZH ? ' style="font-style:normal"' : ''}>${L('Human in the loop', '人在回路')}</p><p class="lm-s">${L('WHAT I BRING', '我能带来什么')}</p></div>${list}</div>${more ? `<p class="km-more"><button type="button" class="golink" data-map="">${L('Open the full skill map →', '打开完整技能图谱 →')}</button></p>` : ''}`;
+function loopMapHtml(more = true, ch = null) {
+  const C = lmCats(ch), uid = LM_REG.push({ C, ch }) - 1;
+  const cats = C.map((c, i) => `<div class="lm-n lm-cat" data-c="${i}" tabindex="0" role="button" aria-expanded="false"><span class="lm-ic">${lic(c.ic)}</span><span class="lm-lb"><span class="lm-nm">${esc(c.n)}</span><span class="lm-ct">${c.k.length} ${L(c.k.length === 1 ? 'SKILL' : 'SKILLS', '项技能')}</span></span></div>`).join('');
+  const kids = C.map((c, i) => c.k.map(([t, ic], j) => `<div class="lm-n lm-kid" data-c="${i}" data-j="${j}" tabindex="-1" role="button"><span class="lm-ic">${lic(ic)}</span><span class="lm-lb"><span class="lm-nm">${esc(THREADS[t].t)}</span></span></div>`).join('')).join('');
+  const list = C.map((c) => `<details name="lmf"><summary><span class="lm-ic">${lic(c.ic)}</span><span><b>${esc(c.n)}</b><small>${c.k.length} ${L(c.k.length === 1 ? 'SKILL' : 'SKILLS', '项技能')}</small></span></summary><ul>${c.k.map(([t, ic]) => { const [, w] = loopWhy(THREADS[t], ch); return `<li><span class="lm-ic">${lic(ic)}</span><span><b>${esc(THREADS[t].t)}</b><small>${esc(w)}</small>${loopUsed(THREADS[t])}</span></li>`; }).join('')}</ul></details>`).join('');
+  return `<div class="lm${ch ? ' lm-mini' : ''}" data-uid="${uid}"><svg class="lm-bg" aria-hidden="true"></svg><svg class="lm-ln" aria-hidden="true"></svg><p class="lm-head"></p><button type="button" class="lm-back">${L('← All skills', '← 全部技能')}</button><div class="lm-core">${SEAL}<p class="lm-t"${ZH ? ' style="font-style:normal"' : ''}>${L('Human in the loop', '人在回路')}</p><p class="lm-s">${L('WHAT I BRING', '我能带来什么')}</p></div>${cats}${kids}<div class="lm-pill" aria-live="polite"></div></div><div class="lm-list"><div class="lm-core">${SEAL}<p class="lm-t"${ZH ? ' style="font-style:normal"' : ''}>${L('Human in the loop', '人在回路')}</p><p class="lm-s">${L('WHAT I BRING', '我能带来什么')}</p></div>${list}</div>${more ? `<p class="km-more"><button type="button" class="golink" data-map="">${L('Open the full skill map →', '打开完整技能图谱 →')}</button></p>` : ''}`;
 }
 function wireLoopMap(root) {
-  const K = root.querySelector('#lm'); if (!K) return null;
+  const all = [...root.querySelectorAll('.lm[data-uid]')]; if (!all.length) return null;
+  const apis = all.map((K) => wireOneMap(K)); return apis[0];
+}
+function wireOneMap(K) {
+  if (K._api) return K._api;
+  const { C, ch } = LM_REG[+K.dataset.uid];
   const LN = K.querySelector('.lm-ln'), P = K.querySelector('.lm-pill'), core = K.querySelector('.lm-core'), back = K.querySelector('.lm-back'), head = K.querySelector('.lm-head');
   const cats = [...K.querySelectorAll('.lm-cat')], kids = [...K.querySelectorAll('.lm-kid')];
-  const HOME = [[.2, .25], [.8, .25], [.2, .75], [.8, .75]];
+  const HOME = C.length === 4 ? [[.2, .25], [.8, .25], [.2, .75], [.8, .75]] : C.length === 3 ? [[.2, .27], [.8, .27], [.5, .84]] : C.length === 2 ? [[.18, .5], [.82, .5]] : [[.5, .5]];
   let open = -1, sel = -1;
   { let x = 7; const r = () => (x = (x * 9301 + 49297) % 233280) / 233280; const pts = Array.from({ length: 64 }, () => [r() * 100, r() * 100]); K.querySelector('.lm-bg').innerHTML = pts.map((p, i) => { const q = pts[(i * 7 + 3) % 64]; return (Math.hypot(p[0] - q[0], p[1] - q[1]) < 22 ? `<line x1="${p[0]}%" y1="${p[1]}%" x2="${q[0]}%" y2="${q[1]}%"/>` : '') + `<circle cx="${p[0]}%" cy="${p[1]}%" r="1.3"/>`; }).join(''); }
   const at = (el, x, y) => { el.style.left = x + 'px'; el.style.top = y + 'px'; };
   function lay() {
-    const w = K.clientWidth, h = K.clientHeight, cx = w / 2, cy = h * (open < 0 ? .5 : .45); let ln = '';
+    const w = K.clientWidth, h = K.clientHeight, cx = w / 2, cy = h * (open < 0 ? .5 : ch ? .46 : .45), vy = ch ? .5 : .6; let ln = '';
     const seg = (x1, y1, r1, x2, y2, r2, cls) => { const d = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / d, uy = (y2 - y1) / d; return `<line x1="${(x1 + ux * (r1 + 5)).toFixed(1)}" y1="${(y1 + uy * (r1 + 5)).toFixed(1)}" x2="${(x2 - ux * (r2 + 5)).toFixed(1)}" y2="${(y2 - uy * (r2 + 5)).toFixed(1)}"${cls ? ` class="${cls}"` : ''}/>`; };
     const others = cats.map((_, i) => i).filter((i) => i !== open);
     cats.forEach((el, i) => {
@@ -1482,15 +1503,15 @@ function wireLoopMap(root) {
       if (open < 0) ln += seg(cx, cy - 18, 66, x, y, 32, 'd');
     });
     kids.forEach((el) => {
-      const c = +el.dataset.c, j = +el.dataset.j, n = LOOP_CATS[c].k.length, show = c === open;
+      const c = +el.dataset.c, j = +el.dataset.j, n = C[c].k.length, show = c === open;
       el.classList.toggle('hide', !show); el.classList.toggle('sel', show && j === sel); el.tabIndex = show ? 0 : -1;
       if (!show) { const hc = open < 0 ? HOME[c] : [.5, .93]; at(el, hc[0] * w, hc[1] * h); return; }
-      const a = -Math.PI / 2 + j * (2 * Math.PI / n) + (n === 2 ? Math.PI / 2 : 0), R = Math.min(w * .32, 210), x = cx + R * Math.cos(a), y = cy + R * .6 * Math.sin(a);
+      const a = -Math.PI / 2 + j * (2 * Math.PI / n) + (n === 2 ? Math.PI / 2 : 0), R = Math.min(w * .32, 210), x = cx + R * Math.cos(a), y = cy + R * vy * Math.sin(a);
       at(el, x, y); el.classList.toggle('up', y < cy - 4); ln += seg(cx, cy, 39, x, y, 22, j === sel ? 'hl' : '');
     });
     LN.innerHTML = ln; core.classList.toggle('gone', open >= 0); back.classList.toggle('on', open >= 0); K.classList.toggle('opened', open >= 0);
-    head.innerHTML = open >= 0 ? `${esc(LOOP_CATS[open].n)}<small>${LOOP_CATS[open].k.length} ${L('SKILLS', '项技能')}</small>` : '';
-    if (sel >= 0) { const t = THREADS[LOOP_CATS[open].k[sel][0]], [ch, wy] = loopWhy(t); P.innerHTML = `<b>${esc(t.t)}</b> ${esc(wy)}${loopUsed(t)}`; P.classList.add('on'); } else P.classList.remove('on');
+    head.innerHTML = open >= 0 ? `${esc(C[open].n)}<small>${C[open].k.length} ${L(C[open].k.length === 1 ? 'SKILL' : 'SKILLS', '项技能')}</small>` : '';
+    if (sel >= 0) { const t = THREADS[C[open].k[sel][0]], [, wy] = loopWhy(t, ch); P.innerHTML = `<b>${esc(t.t)}</b> ${esc(wy)}${loopUsed(t)}`; P.classList.add('on'); } else P.classList.remove('on');
   }
   const openCat = (i) => { open = i === open ? open : i; sel = -1; lay(); };
   cats.forEach((el, i) => el.addEventListener('click', () => openCat(i)));
@@ -1498,8 +1519,9 @@ function wireLoopMap(root) {
   back.addEventListener('click', () => { open = -1; sel = -1; lay(); });
   K.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('lm-n')) { e.preventDefault(); e.target.click(); } else if (e.key === 'Escape' && open >= 0) { open = -1; sel = -1; lay(); } });
   P.addEventListener('click', (e) => { const b = e.target.closest('[data-nav]'); if (b) openChapter(b.dataset.nav); });
+  if (C.length === 1) open = 0;
   new ResizeObserver(lay).observe(K); lay();
-  return { open: (i) => { open = i; sel = -1; lay(); } };
+  K._api = { open: (i) => { open = i; sel = -1; lay(); } }; return K._api;
 }
 
 const LAB_ZONES = [
@@ -1973,10 +1995,12 @@ function openChapter(id) {
   if (id === 'ONE') html += `<p style="margin-top:26px"><button type="button" class="golink" data-nav="BOOKS">${L('See the books that shaped me →', '看看塑造我的书 →')}</button></p>`;
   const cu = CH_USES[id];
   if (cu && (cu.skills.length || cu.tools.length)) { const both = cu.skills.length && cu.tools.length; const head = both ? L('Skills and tools used here', '本章用到的技能与工具') : cu.skills.length ? L('Skills used here', '本章用到的技能') : L('Tools used here', '本章用到的工具');
-    html += `<h2>${head}</h2>${cu.skills.length ? `<p class="skline">${both ? `<b>${L('Skills', '技能')}</b> ` : ''}${cu.skills.map(esc).join(' · ')}</p>` : ''}${cu.tools.length ? `<p class="skline">${both ? `<b>${L('Tools', '工具')}</b> ` : ''}${cu.tools.map(esc).join(' · ')}</p>` : ''}<p><button type="button" class="golink" data-map="${id}">${L('See how they connect to the rest of my work →', '查看它们如何与其他工作相连 →')}</button></p>`; }
+    const nk = lmCats(id).reduce((a, c) => a + c.k.length, 0), cnt = [nk ? `${nk} ${L(nk === 1 ? 'skill' : 'skills', '项技能')}` : '', cu.tools.length ? `${cu.tools.length} ${L(cu.tools.length === 1 ? 'tool' : 'tools', '种工具')}` : ''].filter(Boolean).join(' · ');
+    html += `<details class="skf"><summary><span class="skf-ic">${SEAL}</span><span class="skf-tx"><b>${head}</b><small>${cnt}</small></span><span class="skf-pm" aria-hidden="true"></span></summary><div class="skf-b">${nk ? loopMapHtml(false, id) : ''}${cu.tools.length ? `<p class="sktools"><b>${L('Tools', '工具')}</b>${cu.tools.map((t) => `<span>${esc(t)}</span>`).join('')}</p>` : ''}<p class="skf-more"><button type="button" class="golink" data-map="${id}">${L('See how they connect to the rest of my work →', '查看它们如何与其他工作相连 →')}</button></p></div></details>`; }
   html += pager(id);
   showSheet(html);
   if (id === 'FOUR' || id === 'TWO' || id === 'THREE') wireLab($('paper'));
+  wireLoopMap($('paper'));
   if (id === 'THREE') { const v = document.querySelector('.hands video'); if (v && reduce.matches) { const im = new Image(); im.src = ASSET('hands', 'jpg'); im.alt = ''; im.className = 'forge-v'; v.replaceWith(im); } else if (v) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } }
   if (id === 'TWO') { const v = document.querySelector('.forge video'); if (v && reduce.matches) { const im = new Image(); im.src = ASSET('forge', 'jpg'); im.alt = ''; im.className = 'forge-v'; v.replaceWith(im); } else if (v) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } }
   goStop(ITEMS.findIndex((it) => it.c && it.c.id === id));
