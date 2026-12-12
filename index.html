@@ -704,6 +704,24 @@ a{color:inherit}
 #paper .pjf[open] .pjf-t::after{content:" \2212"}
 #paper .pjf-d{font-size:14px;font-style:italic;color:#7a6a4e}
 #paper .pjf-b{padding:4px 0 14px}
+
+#paper .still .tiles,#paper .still .lab-hs,#paper .still .lab-tag{display:none!important}
+#paper .still .labart{pointer-events:none}
+#paper .tline{list-style:none;margin:30px 0 10px;padding:0;position:relative}
+#paper .tline::before{content:"";position:absolute;left:150px;top:8px;bottom:8px;width:1px;background:#d8c9a9}
+#paper .tline>li{display:grid;grid-template-columns:150px 1fr;gap:0 30px;padding:0 0 34px;position:relative}
+#paper .tline>li::before{content:"";position:absolute;left:146px;top:9px;width:9px;height:9px;border-radius:50%;background:#b5382c}
+#paper .tl-when{margin:2px 0 0;font-family:var(--caps,Georgia,serif);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#9a7a3a;text-align:right;padding-right:18px}
+#paper .tl-body{padding-left:0}
+#paper .tl-body h3{font-family:var(--display);font-weight:600;font-size:26px;line-height:1.15;color:var(--green);margin:0 0 2px}
+#paper .tl-org{margin:0 0 10px;font-style:italic;color:#7a6a4e;font-size:15px}
+@media (max-width:600px){#paper .tline::before{left:5px}#paper .tline>li{grid-template-columns:1fr;padding:0 0 30px 26px}#paper .tline>li::before{left:1px}#paper .tl-when{text-align:left;padding:0;margin:0 0 4px}}
+
+#paper .jump{display:flex;flex-wrap:wrap;gap:6px 22px;margin:4px 0 18px}
+#paper .jump button{all:unset;cursor:pointer;font-family:var(--caps,Georgia,serif);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:#8a6224;border-bottom:1px solid #d8c9a9;padding-bottom:2px}
+#paper .jump button:hover{color:var(--green);border-color:var(--green)}
+#paper .rec{scroll-margin-top:80px;margin-top:20px}
+#paper .rec h2{margin:26px 0 8px}
 </style>
 </head>
 <body>
@@ -1163,6 +1181,7 @@ const dn = (id) => DISP[id] || id;
 const PROJECTS_SPLIT = MERGE_23;
 if (PROJECTS_SPLIT) {
   byId.FOUR.title = ZH ? '领导与教学' : 'Leadership and teaching';
+  if (!ZH) { byId.SIX.title = 'Food for thought'; byId.SEVEN.title = 'Recognition'; }
   const walk = (b) => { if (!b || typeof b !== 'object') return; if (Array.isArray(b)) return b.forEach(walk); if (b.go === 'FOUR' && !/leader|领导/i.test(b.cta || '')) b.go = 'THREE'; Object.values(b).forEach(walk); };
   walk(byId.TWO && byId.TWO.content);
 }
@@ -2071,6 +2090,7 @@ function foldDesc(id, sp) {
 }
 // In the merged chapter, links that point to the research open the research sections in place.
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-nav="THREE"],[data-nav="TWO"]'); if (!b || !MERGE_23) return; const paper = document.getElementById('paper'); const t = paper && paper.querySelector('.hands .tl[data-z="smith"]'); if (!t || !paper.contains(b)) return; e.preventDefault(); e.stopImmediatePropagation(); t.click(); }, true);
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-jump]'); if (!b) return; const t = document.getElementById(b.dataset.jump); if (t) t.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }); });
 function openChapter(id) {
   if (MERGE_23 && id === 'TWO') id = 'THREE';
   if (id === 'CONTACT') return openContact();
@@ -2085,8 +2105,9 @@ function openChapter(id) {
   if (id === 'TWO') { const acc = c.content.flatMap((sp) => sp.blocks || []).find((b) => b.acc).acc; html += forgeArtHtml(acc) + `<div class="labpanes">${acc.map((x, i) => `<section class="labpane" data-i="${i}" hidden><h2>${esc(x.t)}</h2>${x.d ? `<p class="meta">${esc(x.d)}</p>` : ''}${blocksHtml({ blocks: x.blocks })}</section>`).join('')}</div>`; }
   else if (id === 'THREE' && PROJECTS_SPLIT) { const G = PROJ_GROUPS(); html += handsArtHtml(G) + `<div class="labpanes">${G.map((g, i) => `<section class="labpane" data-i="${i}" hidden><h2>${esc(g.t)}</h2><div class="pjfold">${g.items.map((x) => `<details class="pjf"><summary><span class="pjf-t">${esc(x.t)}</span>${x.d ? `<span class="pjf-d">${esc(x.d)}</span>` : ''}</summary><div class="pjf-b">${blocksHtml({ blocks: x.blocks })}</div></details>`).join('')}</div></section>`).join('')}</div>`; }
   else if (id === 'THREE') { const acc = c.content.flatMap((sp) => sp.blocks || []).find((b) => b.acc).acc; html += handsArtHtml(acc) + `<div class="labpanes">${acc.map((x, i) => `<section class="labpane" data-i="${i}" hidden><h2>${esc(x.t)}</h2>${x.d ? `<p class="meta">${esc(x.d)}</p>` : ''}${x.html || blocksHtml({ blocks: x.blocks })}</section>`).join('')}</div>`; }
-  else if (id === 'FOUR' && PROJECTS_SPLIT) { const R = byId.FOUR.content.find((sp) => /Leadership|领导/.test(sp.title)).blocks.find((b) => b.acc).acc; const roles = [R[1], R[2], R[0]].map((x) => ({ title: x.t, sub: x.d, blocks: x.blocks })); const cc = { ...c, content: roles }; html += labArtHtml(cc) + `<div class="labpanes">${roles.map((sp, i) => `<section class="labpane" data-i="${i}" hidden><h2>${esc(sp.title)}</h2>${sp.sub ? `<p class="meta">${esc(sp.sub)}</p>` : ''}${blocksHtml(sp)}</section>`).join('')}</div>`; }
+  else if (id === 'FOUR' && PROJECTS_SPLIT) { const R = byId.FOUR.content.find((sp) => /Leadership|领导/.test(sp.title)).blocks.find((b) => b.acc).acc; const roles = [R[1], R[2], R[0]].map((x) => ({ title: x.t, sub: x.d, blocks: x.blocks })); html += `<div class="still">${labArtHtml({ ...c, content: roles })}</div><ol class="tline">${R.map((x) => { const parts = (x.d || '').split(' · '); const when = parts.length > 1 ? parts.pop() : ''; return `<li><p class="tl-when">${esc(when)}</p><div class="tl-body"><h3>${esc(x.t)}</h3><p class="tl-org">${esc(parts.join(' · '))}</p>${blocksHtml({ blocks: x.blocks })}</div></li>`; }).join('')}</ol>`; }
   else if (id === 'FOUR') html += labArtHtml(c) + `<div class="labpanes">${c.content.map((sp, i) => `<section class="labpane" data-i="${i}" hidden><h2>${esc(sp.title)}</h2>${sp.sub ? `<p class="meta">${esc(sp.sub)}</p>` : ''}${blocksHtml(sp)}</section>`).join('')}</div>`;
+  else if (id === 'SEVEN' && PROJECTS_SPLIT) html += `<nav class="jump" aria-label="${L('On this page', '本页内容')}">${c.content.map((sp, i) => `<button type="button" data-jump="rec${i}">${esc(sp.title)}</button>`).join('')}</nav>${c.content.map((sp, i) => `<section class="rec" id="rec${i}"><h2>${esc(sp.title)}</h2>${sp.sub ? `<p class="meta">${esc(sp.sub)}</p>` : ''}${blocksHtml(sp)}</section>`).join('')}`;
   else if (id === 'SEVEN') html += `<div class="fold">${c.content.map((sp) => `<details name="fold"><summary><span class="at">${esc(sp.title)}</span><span class="ad">${esc(foldDesc(id, sp))}</span></summary><div class="ab">${sp.sub ? `<p class="meta">${esc(sp.sub)}</p>` : ''}${blocksHtml(sp)}</div></details>`).join('')}</div>`;
   else for (const sp of c.content) {
     if (sp.kind === 'who') { html += whoHtml(); continue; }
@@ -2100,7 +2121,7 @@ function openChapter(id) {
     html += `<section class="skpane" hidden><p class="skp-h"><b>${head}</b><small>${cnt}</small></p><div class="skf-b">${nk ? loopMapHtml(false, id) : ''}${cu.tools.length ? `<p class="sktools"><b>${L('Tools', '工具')}</b>${cu.tools.map((t) => `<span>${esc(t)}</span>`).join('')}</p>` : ''}<p class="skf-more"><button type="button" class="golink" data-map="${id}">${L('See how they connect to the rest of my work →', '查看它们如何与其他工作相连 →')}</button></p></div></section>`; }
   html += pager(id);
   showSheet(html);
-  if (id === 'FOUR' || id === 'TWO' || id === 'THREE') wireLab($('paper'));
+  if ((id === 'FOUR' && !PROJECTS_SPLIT) || id === 'TWO' || id === 'THREE') wireLab($('paper'));
   wireLoopMap($('paper'));
   if (id === 'THREE') { const v = document.querySelector('.hands video'); if (v && reduce.matches) { const im = new Image(); im.src = ASSET('hands', 'jpg'); im.alt = ''; im.className = 'forge-v'; v.replaceWith(im); } else if (v) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } }
   if (id === 'TWO') { const v = document.querySelector('.forge video'); if (v && reduce.matches) { const im = new Image(); im.src = ASSET('forge', 'jpg'); im.alt = ''; im.className = 'forge-v'; v.replaceWith(im); } else if (v) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } }
