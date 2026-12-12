@@ -33,10 +33,10 @@
 #paper .skf-tx small{margin-top:0;font-size:9.5px;letter-spacing:.16em}
 #paper .skf-pm{font-size:22px}
 </style>
-<script>document.documentElement.classList.add("fw");setTimeout(function(){document.documentElement.classList.remove("fw")},3000)</script>
+<script>document.documentElement.classList.add("fw");setTimeout(function(){document.documentElement.classList.remove("fw")},600)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Spectral:ital,wght@0,400;0,500;0,700;1,400;1,600&family=Spectral+SC:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Spectral:ital,wght@0,400;0,500;0,700;1,400;1,600&family=Spectral+SC:wght@600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Spectral:ital,wght@0,400;0,500;0,700;1,400;1,600&family=Spectral+SC:wght@600&display=swap"></noscript>
 <style>
 /* Layout: a single drum of chapters (one headline each) turned by scroll or swipe; tapping the chapter in focus opens its page,
    a paper sheet with the detail, any media, and a small knowledge graph of how it connects to the other chapters. */
@@ -73,7 +73,7 @@ a{color:inherit}
 
 /* ---------- cover as background ---------- */
 .bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:#09231b}
-.bg-soft,.bg-blur{position:absolute;inset:-40px;background:url(art/x/75c11b2338.jpg) center 46%/cover no-repeat}
+.bg-soft,.bg-blur{position:absolute;inset:-40px;background:url(art/x/75c11b2338.webp) center 46%/cover no-repeat}
 .bg-soft{filter:blur(2px) brightness(.72)}
 @media (min-aspect-ratio:4/5){.bg-soft{inset:auto;top:-4vh;left:50%;height:108vh;aspect-ratio:1086/1448;transform:translateX(-50%);background-size:cover;background-position:center;-webkit-mask-image:linear-gradient(to right,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(to right,transparent,#000 22%,#000 78%,transparent)}}
 .bg-blur{background-image:url(art/x/7b2e2a1d84.jpg);filter:blur(22px) brightness(.55) saturate(1.1);opacity:0}
@@ -740,11 +740,15 @@ a{color:inherit}
 @media (hover:hover){#paper .tl:hover .tl-ic{background:#f6f0e2;box-shadow:inset 0 0 0 1px #d8c9a6,0 4px 10px #2a241b14}}
 #paper .tl:focus-visible .tl-ic{background:#f6f0e2}
 #paper .tl.on .tl-ic{background:#efe5cc;box-shadow:inset 0 0 0 2.5px #0e2e24,0 3px 10px #0e2e2422}
+
+.pager{flex-wrap:nowrap}
+.pager .pg-arrow{width:52px;height:52px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:22px;line-height:1;color:var(--green,#0e2e24);transition:background .2s,border-color .2s}
+.pager .pg-arrow:hover{background:#f6f0e2;border-color:var(--green,#0e2e24)}
 </style>
 </head>
 <body>
 <header class="top">
-  <button class="chip" id="mapBtn" type="button" aria-label="Skill map" title="Skill map"><img src="art/x/ac8e9d2ffb.png" alt="" width="92" height="24"><span class="lbl" id="mapLbl">Skill map</span></button>
+  <button class="chip" id="mapBtn" type="button" aria-label="Skill map" title="Skill map"><img src="art/x/ac8e9d2ffb-s.png" alt="" width="92" height="24"><span class="lbl" id="mapLbl">Skill map</span></button>
   <nav class="links" aria-label="Links">
     <button class="chip" id="langBtn" type="button" lang="zh-CN">中文</button>
     <a class="chip" id="pdfBtn" href="cv/">CV</a>
@@ -1688,8 +1692,8 @@ const SMALL = Math.min(screen.width, innerWidth) <= 760;
 const ASSET = (n, ext) => `art/${n}${SMALL && (n === 'wwh' || n === 'forge' || n === 'hands') ? '-m' : ''}.${ext}`;
 const BLOB = {};
 function warmAssets() {
-  const vids = [ASSET('wwh', 'mp4'), ASSET('forge', 'mp4'), ASSET('hands', 'mp4')];
-  const imgs = [ASSET('wwh', 'jpg'), ASSET('forge', 'jpg'), ASSET('hands', 'jpg'), 'art/lab-ring.webp', 'art/lab-people.webp', 'art/lab-fblack.webp', 'art/lab-fred.webp'];
+  const vids = [ASSET('wwh', 'mp4'), ASSET('hands', 'mp4')];
+  const imgs = [ASSET('wwh', 'jpg'), ASSET('hands', 'jpg'), 'art/lab-ring.webp', 'art/lab-people.webp', 'art/lab-fblack.webp', 'art/lab-fred.webp'];
   imgs.forEach((u) => { const i = new Image(); i.decoding = 'async'; i.src = u; });
   vids.forEach((u) => fetch(u).then((r) => r.ok ? r.blob() : null).then((b) => { if (b) BLOB[u] = URL.createObjectURL(b); }).catch(() => {}));
 }
@@ -2098,8 +2102,8 @@ function pager(id) {
   const order = [...CHAPTERS.map((c) => c.id), 'BOOKS', 'CONTACT'];
   const i = order.indexOf(id);
   const name = (k) => k === 'CONTACT' ? L('Contact', '联系方式') : k === 'BOOKS' ? L('Reading library', '阅读书架') : chName(k);
-  const prev = i > 0 ? `<button type="button" data-nav="${order[i - 1]}">← ${esc(name(order[i - 1]))}</button>` : '<span></span>';
-  const next = i < order.length - 1 ? `<button type="button" data-nav="${order[i + 1]}">${esc(name(order[i + 1]))} →</button>` : '<span></span>';
+  const prev = i > 0 ? `<button type="button" class="pg-arrow" data-nav="${order[i - 1]}" aria-label="${L('Previous', '上一章')}: ${esc(name(order[i - 1]))}" title="${esc(name(order[i - 1]))}">←</button>` : '<span></span>';
+  const next = i < order.length - 1 ? `<button type="button" class="pg-arrow" data-nav="${order[i + 1]}" aria-label="${L('Next', '下一章')}: ${esc(name(order[i + 1]))}" title="${esc(name(order[i + 1]))}">→</button>` : '<span></span>';
   return `<nav class="pager" aria-label="${L('Other chapters', '其他章节')}">${prev}${next}</nav>`;
 }
 function foldDesc(id, sp) {
