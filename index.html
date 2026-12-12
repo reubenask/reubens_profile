@@ -731,6 +731,15 @@ a{color:inherit}
 #paper,#sheet{font-variant-numeric:lining-nums}
 #paper .impact .fft-p{margin:4px 0 2px}
 #paper .tl-when,#paper .num,#paper h1,#paper h2,#paper h3,#paper b{font-variant-numeric:lining-nums}
+
+#paper .goldbox{background:#f8f0db;border-left:4px solid #c49a3c;border-radius:0 12px 12px 0;padding:12px 20px;margin:8px 0 4px}
+#paper .goldbox p{margin:0}
+#paper .rec .tline{margin-top:14px}
+
+#paper .tl .tl-ic{background:transparent;box-shadow:none}
+@media (hover:hover){#paper .tl:hover .tl-ic{background:#f6f0e2;box-shadow:inset 0 0 0 1px #d8c9a6,0 4px 10px #2a241b14}}
+#paper .tl:focus-visible .tl-ic{background:#f6f0e2}
+#paper .tl.on .tl-ic{background:#efe5cc;box-shadow:inset 0 0 0 2.5px #0e2e24,0 3px 10px #0e2e2422}
 </style>
 </head>
 <body>
@@ -2129,7 +2138,7 @@ function openChapter(id) {
   else if (id === 'FOUR' && PROJECTS_SPLIT) { const R = byId.FOUR.content.find((sp) => /Leadership|领导/.test(sp.title)).blocks.find((b) => b.acc).acc; const roles = [R[1], R[2], R[0]].map((x) => ({ title: x.t, sub: x.d, blocks: x.blocks })); html += `<div class="still" data-rmap="1,2,0">${labArtHtml({ ...c, content: roles })}</div><ol class="tline">${R.map((x) => { const parts = (x.d || '').split(' · '); const when = parts.length > 1 ? parts.pop() : ''; return `<li data-ri="${R.indexOf(x)}"><p class="tl-when">${esc(when)}</p><div class="tl-body"><h3>${esc(x.t)}</h3><p class="tl-org">${esc(parts.join(' · '))}</p>${blocksHtml({ blocks: x.blocks })}</div></li>`; }).join('')}</ol>`; }
   else if (id === 'FOUR') html += labArtHtml(c) + `<div class="labpanes">${c.content.map((sp, i) => `<section class="labpane" data-i="${i}" hidden><h2>${esc(sp.title)}</h2>${sp.sub ? `<p class="meta">${esc(sp.sub)}</p>` : ''}${blocksHtml(sp)}</section>`).join('')}</div>`;
   else if (id === 'SIX' && PROJECTS_SPLIT) html += `<ol class="tline">${c.content.flatMap((sp) => sp.blocks || []).filter((b) => b.h).map((b) => { const parts = (b.meta || '').split(' · '); const when = parts.length > 1 ? parts[1] : ''; const sub = parts.length > 2 ? parts.slice(2).join(' · ') : parts.length === 1 ? parts[0] : ''; return `<li><p class="tl-when">${esc(when)}</p><div class="tl-body"><h3>${esc(b.h)}</h3>${sub ? `<p class="tl-org">${esc(sub)}</p>` : ''}${b.p ? `<div class="impact"><p class="tag">${L('The idea', '核心观点')}</p><p class="fft-p">${esc(b.p)}</p></div>` : ''}${b.href ? `<p><a class="readlink" href="${esc(b.href)}"${/^https?:/.test(b.href) ? ' target="_blank" rel="noopener"' : ''}>${esc(b.cta)} →</a></p>` : ''}</div></li>`; }).join('')}</ol>`;
-  else if (id === 'SEVEN' && PROJECTS_SPLIT) html += `<nav class="jump" aria-label="${L('On this page', '本页内容')}">${c.content.map((sp, i) => `<button type="button" data-jump="rec${i}">${esc(sp.title)}</button>`).join('')}</nav>${c.content.map((sp, i) => `<section class="rec" id="rec${i}"><h2>${esc(sp.title)}</h2>${sp.sub ? `<p class="meta">${esc(sp.sub)}</p>` : ''}${blocksHtml(sp)}</section>`).join('')}`;
+  else if (id === 'SEVEN' && PROJECTS_SPLIT) { const nm = (t) => /^Awards and recognition$/.test(t) ? 'Awards' : t === '奖项与荣誉' ? '奖项' : t; const tlx = (sp) => `<ol class="tline">${sp.blocks.filter((b) => b.h).map((b) => { const m = b.h.match(/^(.*) · (.+)$/); const t = m ? m[1] : b.h, when = m ? m[2] : ''; return `<li><p class="tl-when">${esc(when)}</p><div class="tl-body"><h3>${esc(t)}</h3>${b.meta ? `<p class="tl-org">${esc(b.meta)}</p>` : ''}${b.p ? `<div class="goldbox"><p>${esc(b.p)}</p></div>` : ''}</div></li>`; }).join('')}</ol>`; html += `<nav class="jump" aria-label="${L('On this page', '本页内容')}">${c.content.map((sp, i) => `<button type="button" data-jump="rec${i}">${esc(nm(sp.title))}</button>`).join('')}</nav>${c.content.map((sp, i) => `<section class="rec" id="rec${i}"><h2>${esc(nm(sp.title))}</h2>${sp.sub ? `<p class="meta">${esc(sp.sub)}</p>` : ''}${sp.blocks.some((b) => b.pubs) ? blocksHtml(sp) : tlx(sp)}</section>`).join('')}`; }
   else if (id === 'SEVEN') html += `<div class="fold">${c.content.map((sp) => `<details name="fold"><summary><span class="at">${esc(sp.title)}</span><span class="ad">${esc(foldDesc(id, sp))}</span></summary><div class="ab">${sp.sub ? `<p class="meta">${esc(sp.sub)}</p>` : ''}${blocksHtml(sp)}</div></details>`).join('')}</div>`;
   else for (const sp of c.content) {
     if (sp.kind === 'who') { html += whoHtml(); continue; }
