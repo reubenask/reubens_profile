@@ -1181,7 +1181,7 @@ const dn = (id) => DISP[id] || id;
 const PROJECTS_SPLIT = MERGE_23;
 if (PROJECTS_SPLIT) {
   byId.FOUR.title = ZH ? '领导与教学' : 'Leadership and teaching';
-  if (!ZH) { byId.SIX.title = 'Food for thought'; byId.SEVEN.title = 'Recognition'; }
+  if (!ZH) { byId.FIVE.title = 'Education'; byId.SIX.title = 'Food for thought'; byId.SEVEN.title = 'Recognition'; }
   const walk = (b) => { if (!b || typeof b !== 'object') return; if (Array.isArray(b)) return b.forEach(walk); if (b.go === 'FOUR' && !/leader|领导/i.test(b.cta || '')) b.go = 'THREE'; Object.values(b).forEach(walk); };
   walk(byId.TWO && byId.TWO.content);
 }
